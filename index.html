@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Salah Compass | Eng Amer Karim</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f6f8fb;color:#12202f}h1{font-size:1.4rem}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 6px #0001}label{display:block;margin:8px 0 2px;font-size:.85rem}input,select,button{font-size:1rem;padding:8px;border-radius:8px;border:1px solid #bcc7d4;width:100%;box-sizing:border-box}button{background:#0b6e4f;color:#fff;border:0;margin-top:10px}table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid #eef1f5}td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#needle{width:140px;height:140px;margin:auto;display:block}small{color:#5b6b7c}</style></head><body>
+<h1>Salah Compass</h1><small>Prayer times and qibla direction. Runs fully in your browser, offline, no data sent anywhere. By Eng Amer Karim.</small>
+<div class="card"><div class="row"><div><label>Latitude</label><input id="lat" value="30.0444"></div><div><label>Longitude</label><input id="lon" value="31.2357"></div></div>
+<div class="row"><div><label>Date</label><input id="date" type="date"></div><div><label>UTC offset (hours)</label><input id="tz" value="2"></div></div>
+<label>Method</label><select id="method"></select><label>Asr</label><select id="asr"><option value="1">Standard (Shafi, Maliki, Hanbali)</option><option value="2">Hanafi</option></select>
+<button id="geo">Use my location</button><button id="go">Calculate</button></div>
+<div class="card"><table id="t"></table></div>
+<div class="card"><svg id="needle" viewBox="-70 -70 140 140"><circle r="66" fill="#eef5f1" stroke="#0b6e4f" stroke-width="2"/><text y="-52" text-anchor="middle" font-size="12">N</text><g id="arrow"><polygon points="0,-48 7,0 -7,0" fill="#0b6e4f"/><polygon points="0,48 7,0 -7,0" fill="#9aa8b5"/></g></svg><p id="q" style="text-align:center"></p></div>
+<script src="lib.js"></script><script>
+const $=i=>document.getElementById(i);for(const k in Salah.METHODS){const o=document.createElement('option');o.value=k;o.textContent=Salah.METHODS[k].name;$('method').appendChild(o)}
+$('date').valueAsDate=new Date();$('tz').value=-new Date().getTimezoneOffset()/60;
+function calc(){const [y,m,d]=$('date').value.split('-').map(Number),lat=+$('lat').value,lon=+$('lon').value;
+const t=Salah.times(y,m,d,lat,lon,+$('tz').value,$('method').value,+$('asr').value);
+$('t').innerHTML=[['Fajr','fajr'],['Sunrise','sunrise'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']].map(([n,k])=>`<tr><td>${n}</td><td>${Salah.fmt(t[k])}</td></tr>`).join('');
+const b=Salah.qibla(lat,lon);$('arrow').setAttribute('transform',`rotate(${b})`);$('q').textContent=`Qibla: ${b.toFixed(1)}° from true north, ${Math.round(Salah.distKaaba(lat,lon))} km to the Kaaba`}
+$('go').onclick=calc;$('geo').onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude.toFixed(4);$('lon').value=p.coords.longitude.toFixed(4);calc()});calc();
+</script></body></html>
