@@ -15,4 +15,5 @@ const t=Salah.times(y,m,d,lat,lon,+$('tz').value,$('method').value,+$('asr').val
 $('t').innerHTML=[['Fajr','fajr'],['Sunrise','sunrise'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']].map(([n,k])=>`<tr><td>${n}</td><td>${Salah.fmt(t[k])}</td></tr>`).join('');
 const b=Salah.qibla(lat,lon);$('arrow').setAttribute('transform',`rotate(${b})`);$('q').textContent=`Qibla: ${b.toFixed(1)}° from true north, ${Math.round(Salah.distKaaba(lat,lon))} km to the Kaaba`}
 $('go').onclick=calc;$('geo').onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude.toFixed(4);$('lon').value=p.coords.longitude.toFixed(4);calc()});calc();
-</script></body></html>
+</script><p style="text-align:center;font-size:12px;margin:12px 0"><a href="https://eng-amer-karim.vercel.app" style="color:inherit">Eng Amer Karim</a></p>
+</body></html>
